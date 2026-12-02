@@ -11,6 +11,7 @@ import { convert, unitList } from './src/units';
 import * as fb from './src/feedback';
 import { useDuo } from './src/duo';
 import AiAssist from './src/aiAssist';
+import { reviewOnOpen, reviewOnValue } from './src/review';
 
 const C = {
   bg: '#0E1216', card: '#161C22', cardEdge: '#232C34', text: '#F2F5F7', muted: '#8C99A6',
@@ -232,6 +233,7 @@ function LogScreen({ go, log, setLog }) {
       fuel: Number.isFinite(Number(form.fuel)) && form.fuel !== '' ? Number(form.fuel) : null,
     };
     await save([entry, ...log].slice(0, 200));
+    reviewOnValue();
     setForm({ ...form, route: '', dist: '', gs: '', fuel: '' });
   };
 
@@ -455,6 +457,11 @@ export default function App() {
 }
 
 function AppScreens() {
+  // Rating prompt: one open per launch; the native side decides whether asking is fair.
+  useEffect(() => {
+    reviewOnOpen();
+  }, []);
+
   const [route, setRoute] = useState({ name: 'home' });
   const [log, setLog] = useState([]);
   const [drafts, setDrafts] = useState([]);
